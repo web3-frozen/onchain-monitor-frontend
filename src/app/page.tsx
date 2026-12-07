@@ -15,7 +15,7 @@ export default function Home() {
   const [selectedChain, setSelectedChain] = useState("All");
   const [tgChatId, setTgChatId] = useState<number | null>(null);
   const [linked, setLinked] = useState(false);
-  const [loadedAt, setLoadedAt] = useState<number | null>(null);
+  const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("tg_chat_id");
@@ -45,10 +45,16 @@ export default function Home() {
       .listSnapshots()
       .then((data) => {
         setSnapshots(data);
-        setLoadedAt(Date.now());
+        setNow(Date.now());
       })
       .catch(console.error);
     api.getStatsMeta().then(setMeta).catch(console.error);
+  }, []);
+
+  // Keep "updated X ago" accurate without reading the clock during render.
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
   }, []);
 
   const loadSubs = useCallback(() => {
@@ -215,7 +221,8 @@ export default function Home() {
   };
 
   const timeAgo = (iso: string) => {
-    const secs = Math.floor(((loadedAt ?? 0) - new Date(iso).getTime()) / 1000);
+    if (now === null) return "just now";
+    const secs = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
     if (secs < 60) return `${secs}s ago`;
     if (secs < 3600) return `${Math.floor(secs / 60)}m ago`;
     return `${Math.floor(secs / 3600)}h ago`;
