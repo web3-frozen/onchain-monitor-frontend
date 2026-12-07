@@ -29,6 +29,7 @@ function formatTVL(v: number): string {
 export function ProtocolSearch({ value, onChange, className }: Props) {
   const [query, setQuery] = useState("");
   const [displayName, setDisplayName] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
   const [results, setResults] = useState<Protocol[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -48,9 +49,10 @@ export function ProtocolSearch({ value, onChange, className }: Props) {
   }, []);
 
   // Update display name when value prop changes
-  useEffect(() => {
+  if (prevValue !== value) {
+    setPrevValue(value);
     setDisplayName(value);
-  }, [value]);
+  }
 
   const search = useCallback(async (q: string) => {
     setLoading(true);
