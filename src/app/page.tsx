@@ -15,30 +15,39 @@ export default function Home() {
   const [selectedChain, setSelectedChain] = useState("All");
   const [tgChatId, setTgChatId] = useState<number | null>(null);
   const [linked, setLinked] = useState(false);
+  const [loadedAt, setLoadedAt] = useState<number | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("tg_chat_id");
-    if (saved) {
-      const chatId = Number(saved);
-      setTgChatId(chatId);
-      // Verify linked status from backend — localStorage may be stale
-      api.checkLinkStatus(chatId).then((isLinked) => {
-        setLinked(isLinked);
-        if (!isLinked) {
+    if (!saved) return;
+    const chatId = Number(saved);
+    // Verify linked status from backend — localStorage may be stale
+    api
+      .checkLinkStatus(chatId)
+      .then((isLinked) => {
+        if (isLinked) {
+          setTgChatId(chatId);
+          setLinked(true);
+        } else {
+          setLinked(false);
           localStorage.removeItem("tg_chat_id");
-          setTgChatId(null);
         }
-      }).catch(() => {
+      })
+      .catch(() => {
         setLinked(false);
         localStorage.removeItem("tg_chat_id");
-        setTgChatId(null);
       });
-    }
   }, []);
 
   useEffect(() => {
     api.listEvents().then(setEvents).catch(console.error);
-    api.listSnapshots().then(setSnapshots).catch(console.error);
+    api
+      .listSnapshots()
+      .then((data) => {
+        setSnapshots(data);
+        setLoadedAt(Date.now());
+      })
+      .catch(console.error);
     api.getStatsMeta().then(setMeta).catch(console.error);
   }, []);
 
@@ -206,7 +215,7 @@ export default function Home() {
   };
 
   const timeAgo = (iso: string) => {
-    const secs = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+    const secs = Math.floor(((loadedAt ?? 0) - new Date(iso).getTime()) / 1000);
     if (secs < 60) return `${secs}s ago`;
     if (secs < 3600) return `${Math.floor(secs / 60)}m ago`;
     return `${Math.floor(secs / 3600)}h ago`;

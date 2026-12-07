@@ -42,7 +42,7 @@ jobs:
       app-name: onchain-monitor-frontend
       image-name: onchain-monitor-frontend
       workload-dir: workloads/onchain-monitor
-      node-version: "22"
+      node-version: "26.14.0"
       application: onchain-monitor
       rebuild_reason: ${{ github.event.inputs.rebuild_reason || '' }}
       cve_ids: ${{ github.event.inputs.cve_ids || '' }}

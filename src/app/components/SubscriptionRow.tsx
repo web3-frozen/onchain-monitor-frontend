@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { ProtocolSearch } from "./ProtocolSearch";
 
 interface Subscription {
@@ -105,15 +105,17 @@ export function SubscriptionRow({
 
   const normalizedSubCoin = normalizeCoin(subscription.coin);
   const [coin, setCoin] = useState(normalizedSubCoin);
+  const [prevSubscription, setPrevSubscription] = useState(subscription);
 
-  useEffect(() => {
+  if (prevSubscription !== subscription) {
+    setPrevSubscription(subscription);
     setDirection(subscription.direction);
     setThresholdPct(subscription.threshold_pct);
     setWindowMinutes(subscription.window_minutes);
     setReportHour(subscription.report_hour ?? 8);
     setThresholdValue(subscription.threshold_value ?? 50);
     setCoin(normalizeCoin(subscription.coin));
-  }, [subscription, normalizeCoin]);
+  }
 
   const hasChanges =
     direction !== subscription.direction ||
